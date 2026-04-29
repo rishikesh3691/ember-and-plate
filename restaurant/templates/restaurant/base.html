@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Ember & Plate{% endblock %}</title>
+  {% load static %}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'restaurant/css/theme.css' %}">
+  <style>
+    /* ── Design Tokens ──────────────────────────────── */
+    :root {
+      --bg:          #140a26;
+      --bg2:         #22113a;
+      --bg3:         #2f1950;
+      --surface:     #3a2061;
+      --border:      #55347f;
+      --accent:      #ff7a18;
+      --accent2:     #ff4d6d;
+      --accent3:     #7c4dff;
+      --accent-glow: rgba(255,122,24,0.2);
+      --text:        #f0ebe4;
+      --text2:       #d4c7ee;
+      --text3:       #9f8ec5;
+      --green:       #3ddc97;
+      --red:         #ff5f6d;
+      --gold:        #ffd166;
+      --radius:      14px;
+      --radius-sm:   8px;
+      --shadow:      0 4px 24px rgba(0,0,0,0.45);
+      --shadow-lg:   0 12px 48px rgba(0,0,0,0.6);
+    }
+
+    /* ── Reset ─────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(124,77,255,0.18), transparent 32%),
+        radial-gradient(circle at top right, rgba(255,77,109,0.16), transparent 26%),
+        linear-gradient(135deg, #12081f 0%, #1c0d33 45%, #130a28 100%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+      position: relative;
+    }
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(120deg, rgba(255,255,255,0.02), transparent 30%, rgba(255,255,255,0.015) 60%, transparent 100%);
+      pointer-events: none;
+      z-index: -1;
+    }
+    a { color: inherit; text-decoration: none; }
+    img { max-width: 100%; display: block; }
+    button { cursor: pointer; font-family: inherit; }
+    input, textarea, select { font-family: inherit; }
+
+    /* ── Navigation ─────────────────────────────────── */
+    .nav {
+      position: sticky; top: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 2rem;
+      height: 68px;
+      background: rgba(20,10,38,0.82);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.18);
+    }
+    .nav-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: -0.02em;
+    }
+    .nav-logo span { color: #ffd9e2; font-style: italic; }
+    .nav-links { display: flex; align-items: center; gap: 0.5rem; }
+    .nav-link {
+      padding: 0.45rem 1rem;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text2);
+      transition: all 0.2s;
+    }
+    .nav-link:hover { color: var(--text); background: rgba(255,255,255,0.07); }
+    .nav-link.active { color: var(--text); }
+    .nav-cart {
+      display: flex; align-items: center; gap: 0.5rem;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff;
+      padding: 0.5rem 1.1rem;
+      border-radius: 999px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      transition: background 0.2s, transform 0.15s;
+    }
+    .nav-cart:hover { background: linear-gradient(135deg, var(--accent2), var(--accent3)); transform: translateY(-1px); }
+    .cart-badge {
+      background: rgba(255,255,255,0.15);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      min-width: 20px;
+      text-align: center;
+    }
+
+    /* ── Page wrapper ───────────────────────────────── */
+    .page { max-width: 1200px; margin: 0 auto; padding: 2.5rem 1.5rem; position: relative; }
+
+    /* ── Buttons ────────────────────────────────────── */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+      padding: 0.65rem 1.6rem;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: none;
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+    .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; box-shadow: 0 10px 24px rgba(255,122,24,0.22); }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 10px 28px rgba(255,77,109,0.3); }
+    .btn-outline {
+      background: transparent;
+      color: var(--text2);
+      border: 1.5px solid var(--border);
+    }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-ghost { background: rgba(255,255,255,0.06); color: var(--text2); }
+    .btn-ghost:hover { background: rgba(255,255,255,0.12); color: var(--text); }
+    .btn-danger { background: var(--red); color: #fff; }
+    .btn-sm { padding: 0.4rem 1rem; font-size: 0.8rem; }
+    .btn-lg { padding: 0.85rem 2.2rem; font-size: 1rem; }
+
+    /* ── Form elements ──────────────────────────────── */
+    .form-group { margin-bottom: 1.25rem; }
+    .form-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text3);
+      margin-bottom: 0.5rem;
+    }
+    .form-input {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      background: var(--bg3);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      font-size: 0.95rem;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+    .form-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+    .form-input::placeholder { color: var(--text3); }
+    textarea.form-input { resize: vertical; min-height: 90px; }
+
+    /* ── Cards ──────────────────────────────────────── */
+    .card {
+      background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .card-body { padding: 1.25rem; }
+
+    /* ── Badges ─────────────────────────────────────── */
+    .badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+    .badge-green { background: rgba(90,173,122,0.15); color: var(--green); }
+    .badge-gold  { background: rgba(212,168,67,0.15);  color: var(--gold); }
+    .badge-red   { background: rgba(224,84,84,0.15);   color: var(--red); }
+    .badge-gray  { background: var(--surface); color: var(--text3); }
+
+    /* ── Alerts / Messages ──────────────────────────── */
+    .alert {
+      padding: 0.85rem 1.1rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      margin-bottom: 1.25rem;
+    }
+    .alert-error { background: rgba(224,84,84,0.12); border: 1px solid rgba(224,84,84,0.3); color: #f08080; }
+    .alert-success { background: rgba(90,173,122,0.12); border: 1px solid rgba(90,173,122,0.3); color: var(--green); }
+
+    .django-messages { margin-bottom: 1rem; }
+
+    /* ── Divider ────────────────────────────────────── */
+    .divider { height: 1px; background: var(--border); margin: 1.5rem 0; }
+
+    /* ── Empty state ─────────────────────────────────── */
+    .empty-state { text-align: center; padding: 4rem 2rem; }
+    .empty-state .icon { font-size: 3.5rem; margin-bottom: 1rem; }
+    .empty-state h3 { font-family: 'Playfair Display', serif; font-size: 1.5rem; margin-bottom: 0.5rem; }
+    .empty-state p { color: var(--text2); margin-bottom: 1.5rem; }
+
+    /* ── Status colors ──────────────────────────────── */
+    .status-pending    { color: var(--gold); }
+    .status-confirmed  { color: #6ab8f0; }
+    .status-preparing  { color: var(--accent); }
+    .status-ready      { color: var(--green); }
+    .status-delivered  { color: var(--text3); }
+    .status-cancelled  { color: var(--red); }
+
+    /* ── Quantity stepper ───────────────────────────── */
+    .qty-stepper {
+      display: inline-flex; align-items: center;
+      background: var(--bg3);
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .qty-btn {
+      width: 32px; height: 32px;
+      background: none; border: none;
+      color: var(--text2);
+      font-size: 1.1rem;
+      display: flex; align-items: center; justify-content: center;
+      transition: color 0.15s, background 0.15s;
+    }
+    .qty-btn:hover { color: var(--accent); background: var(--accent-glow); }
+    .qty-val { min-width: 28px; text-align: center; font-size: 0.9rem; font-weight: 600; }
+
+    /* ── Add-to-cart button states ───────────────────── */
+    .add-btn { position: relative; overflow: hidden; }
+    .add-btn.added { background: var(--green) !important; }
+    .add-btn.added::after { content: '✓'; position: absolute; }
+
+    /* ── Scrollbar ───────────────────────────────────── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    /* ── Utility ─────────────────────────────────────── */
+    .text-accent { color: var(--accent); }
+    .text-muted  { color: var(--text2); }
+    .text-dim    { color: var(--text3); }
+    .gradient-text {
+      background: linear-gradient(135deg, #ffd166, #ff7a18, #ff4d6d);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .flex        { display: flex; }
+    .flex-col    { display: flex; flex-direction: column; }
+    .items-center{ align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .gap-1 { gap: 0.5rem; }
+    .gap-2 { gap: 1rem; }
+    .mt-1 { margin-top: 0.5rem; }
+    .mt-2 { margin-top: 1rem; }
+    .mb-1 { margin-bottom: 0.5rem; }
+    .mb-2 { margin-bottom: 1rem; }
+    .w-full { width: 100%; }
+    .font-serif { font-family: 'Playfair Display', serif; }
+    .font-italic { font-style: italic; }
+
+    {% block extra_css %}{% endblock %}
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="nav">
+    <a href="{% url 'index' %}" class="nav-logo">Ember<span>&</span>Plate</a>
+    <div class="nav-links">
+      <a href="{% url 'menu' %}" class="nav-link">Menu</a>
+      {% if user.is_authenticated %}
+        <a href="{% url 'order_history' %}" class="nav-link">My Orders</a>
+        <a href="{% url 'logout' %}" class="nav-link">Logout</a>
+        <a href="{% url 'cart' %}" class="nav-cart">
+          🛒 Cart <span class="cart-badge" id="nav-cart-count">{{ request.session.cart|length|default:'0' }}</span>
+        </a>
+      {% else %}
+        <a href="{% url 'login' %}" class="nav-link">Login</a>
+        <a href="{% url 'signup' %}" class="btn btn-outline btn-sm">Sign Up</a>
+      {% endif %}
+    </div>
+  </nav>
+
+  <!-- Django messages -->
+  {% if messages %}
+  <div class="page django-messages" style="padding-top:1rem;padding-bottom:0">
+    {% for message in messages %}
+      <div class="alert alert-{% if message.tags == 'error' %}error{% else %}success{% endif %}">{{ message }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {% block content %}{% endblock %}
+
+  <script>
+    // Update nav cart badge from server on every page load
+    async function refreshCartCount() {
+      try {
+        const r = await fetch('/cart/count/');
+        const d = await r.json();
+        const el = document.getElementById('nav-cart-count');
+        if (el) el.textContent = d.count;
+      } catch(e) {}
+    }
+    refreshCartCount();
+
+    // Global CSRF helper
+    function getCookie(name) {
+      const v = document.cookie.match('(^|;) ?' + name + '=([^;]*)(;|$)');
+      return v ? v[2] : null;
+    }
+    const CSRF = getCookie('csrftoken');
+
+    function formatINR(value) {
+      const num = Number(value || 0);
+      return `₹${num.toFixed(2)}`;
+    }
+
+    // Global add-to-cart helper
+    async function addToCart(itemId, btn) {
+      const res = await fetch(`/cart/add/${itemId}/`, {
+        method: 'POST',
+        headers: { 'X-CSRFToken': CSRF }
+      });
+      const data = await res.json();
+      if (data.success) {
+        const badge = document.getElementById('nav-cart-count');
+        if (badge) badge.textContent = data.cart_count;
+        if (btn) {
+          const orig = btn.textContent;
+          btn.textContent = '✓ Added';
+          btn.style.background = 'var(--green)';
+          btn.disabled = true;
+          setTimeout(() => {
+            btn.textContent = orig;
+            btn.style.background = '';
+            btn.disabled = false;
+          }, 1200);
+        }
+      }
+    }
+  </script>
+  <script src="{% static 'restaurant/js/theme.js' %}" defer></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

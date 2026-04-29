@@ -1,0 +1,68 @@
+{% extends 'restaurant/base.html' %}
+{% block title %}Login — Ember & Plate{% endblock %}
+
+{% block extra_css %}
+.auth-wrap {
+  min-height: calc(100vh - 68px);
+  display: flex; align-items: center; justify-content: center;
+  padding: 3rem 1rem;
+  background: radial-gradient(ellipse 60% 50% at 50% 20%, rgba(232,131,58,0.06) 0%, transparent 70%);
+}
+.auth-card {
+  width: 100%; max-width: 420px;
+  background: var(--bg2);
+  border: 1.5px solid var(--border);
+  border-radius: 20px;
+  padding: 2.5rem 2.25rem;
+  box-shadow: var(--shadow-lg);
+}
+.auth-logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--accent);
+  text-align: center;
+  margin-bottom: 0.4rem;
+}
+.auth-logo span { color: var(--text); font-style: italic; }
+.auth-sub { text-align: center; color: var(--text3); font-size: 0.85rem; margin-bottom: 2rem; }
+.auth-title { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 700; margin-bottom: 1.5rem; }
+.auth-footer { text-align: center; margin-top: 1.5rem; font-size: 0.88rem; color: var(--text2); }
+.auth-footer a { color: var(--accent); font-weight: 600; }
+.auth-footer a:hover { text-decoration: underline; }
+{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-logo">Ember<span>&</span>Plate</div>
+    <div class="auth-sub">Fine food at your fingertips</div>
+
+    {% if error %}
+    <div class="alert alert-error">{{ error }}</div>
+    {% endif %}
+
+    <h2 class="auth-title">Welcome back</h2>
+
+    <form method="POST" action="{% url 'login' %}{% if request.GET.next %}?next={{ request.GET.next }}{% endif %}">
+      {% csrf_token %}
+      <div class="form-group">
+        <label class="form-label" for="username">Username</label>
+        <input class="form-input" type="text" id="username" name="username" placeholder="your_username" required autofocus>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="password">Password</label>
+        <input class="form-input" type="password" id="password" name="password" placeholder="••••••••" required>
+      </div>
+      <button type="submit" class="btn btn-primary w-full" style="margin-top:0.5rem;">Sign In →</button>
+    </form>
+
+    <div class="auth-footer">
+      Don't have an account? <a href="{% url 'signup' %}">Create one</a>
+    </div>
+    <div class="auth-footer" style="margin-top:0.5rem; color: var(--text3); font-size:0.78rem;">
+      Demo: <strong style="color:var(--text2)">demo / demo123</strong>
+    </div>
+  </div>
+</div>
+{% endblock %}

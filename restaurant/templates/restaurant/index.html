@@ -1,0 +1,333 @@
+{% extends 'restaurant/base.html' %}
+
+{% block title %}Ember & Plate — Fine Food, Delivered{% endblock %}
+
+{% block extra_css %}
+.hero {
+  min-height: calc(100vh - 68px);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center;
+  padding: 4rem 1.5rem;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse 80% 60% at 50% 40%, rgba(232,131,58,0.08) 0%, transparent 70%),
+              radial-gradient(ellipse 50% 50% at 20% 80%, rgba(212,168,67,0.05) 0%, transparent 60%);
+  pointer-events: none;
+}
+.hero::after {
+  content: '';
+  position: absolute;
+  width: 420px;
+  height: 420px;
+  right: -120px;
+  top: 10%;
+  background: radial-gradient(circle, rgba(255,77,109,0.18), transparent 65%);
+  filter: blur(8px);
+  pointer-events: none;
+}
+.hero-eyebrow {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 0.4rem 1.1rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 2rem;
+  animation: fadeUp 0.6s ease both;
+  box-shadow: 0 10px 26px rgba(124,77,255,0.15);
+}
+.hero-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(3rem, 8vw, 6.5rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  margin-bottom: 1.5rem;
+  animation: fadeUp 0.6s 0.1s ease both;
+}
+.hero-title .line2 {
+  display: block;
+  font-style: italic;
+  color: var(--accent);
+}
+.hero-sub {
+  max-width: 520px;
+  color: var(--text2);
+  font-size: 1.1rem;
+  line-height: 1.7;
+  margin-bottom: 2.5rem;
+  animation: fadeUp 0.6s 0.2s ease both;
+}
+.hero-highlight {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: -0.25rem;
+  margin-bottom: 1.5rem;
+  padding: 0.65rem 1rem;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.08);
+  color: var(--text2);
+  backdrop-filter: blur(12px);
+  animation: fadeUp 0.6s 0.15s ease both;
+}
+.hero-actions {
+  display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center;
+  animation: fadeUp 0.6s 0.3s ease both;
+}
+.hero-stats {
+  display: flex; gap: 3rem; margin-top: 5rem;
+  animation: fadeUp 0.6s 0.4s ease both;
+}
+.hero-features {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(180px, 1fr));
+  gap: 1rem;
+  width: min(100%, 980px);
+  margin-top: 3rem;
+}
+.hero-feature {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 20px;
+  padding: 1rem 1.1rem;
+  text-align: left;
+  box-shadow: 0 18px 40px rgba(0,0,0,0.14);
+}
+.hero-feature strong { display: block; margin-bottom: 0.25rem; }
+.hero-feature span { color: var(--text2); font-size: 0.88rem; }
+.stat-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+.stat-label { font-size: 0.8rem; color: var(--text3); text-transform: uppercase; letter-spacing: 0.06em; }
+
+/* Popular section */
+.section { padding: 4rem 1.5rem; max-width: 1200px; margin: 0 auto; }
+.section-header {
+  display: flex; align-items: baseline; justify-content: space-between;
+  margin-bottom: 2rem;
+}
+.section-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 2rem;
+  font-weight: 700;
+}
+.section-title span { font-style: italic; color: var(--accent); }
+
+.items-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.25rem;
+}
+.item-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s;
+  cursor: default;
+}
+.item-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); border-color: var(--accent); }
+.item-img {
+  width: 100%; height: 180px;
+  object-fit: cover;
+  background: var(--bg3);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 3.5rem;
+}
+.item-img-placeholder { font-size: 4rem; }
+.item-body { padding: 1.1rem 1.25rem 1.25rem; }
+.item-meta { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; }
+.item-name { font-size: 1.05rem; font-weight: 600; margin-bottom: 0.35rem; }
+.item-desc { font-size: 0.85rem; color: var(--text2); line-height: 1.5; margin-bottom: 1rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.item-footer { display: flex; align-items: center; justify-content: space-between; }
+.item-price { font-family: 'Playfair Display', serif; font-size: 1.2rem; font-weight: 700; color: var(--accent); }
+
+/* Categories strip */
+.cats-strip {
+  display: flex; gap: 0.75rem; overflow-x: auto; padding: 2rem 1.5rem;
+  max-width: 1200px; margin: 0 auto;
+  scrollbar-width: none;
+}
+.cats-strip::-webkit-scrollbar { display: none; }
+.cat-pill {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  padding: 0.6rem 1.3rem;
+  background: var(--bg2);
+  border: 1.5px solid var(--border);
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: all 0.2s;
+  color: var(--text2);
+}
+.cat-pill:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-glow); }
+
+.experience-band {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1.5rem 1rem;
+}
+.experience-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+.experience-card {
+  padding: 1.2rem;
+  border-radius: 22px;
+  background: linear-gradient(135deg, rgba(255,122,24,0.14), rgba(124,77,255,0.14));
+  border: 1px solid rgba(255,255,255,0.08);
+}
+.experience-card h3 { margin-bottom: 0.35rem; font-size: 1rem; }
+.experience-card p { color: var(--text2); font-size: 0.9rem; }
+
+/* Footer */
+.footer {
+  border-top: 1px solid var(--border);
+  text-align: center;
+  padding: 2rem;
+  color: var(--text3);
+  font-size: 0.82rem;
+  margin-top: 4rem;
+}
+.footer span { color: var(--accent); }
+
+@media (max-width: 860px) {
+  .hero-stats, .hero-features, .experience-grid { grid-template-columns: 1fr; display: grid; }
+  .hero-stats { gap: 1rem; }
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+{% endblock %}
+
+{% block content %}
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-eyebrow">🔥 Now Accepting Orders</div>
+  <h1 class="hero-title">
+    Restaurant-Quality<br>
+    <span class="line2">at Your Door.</span>
+  </h1>
+  <div class="hero-highlight">⚡ Freshly prepared • 🎉 Vibrant flavors •</div>
+  <p class="hero-sub">Crafted dishes from our kitchen, delivered hot and fast. Explore colorful menus, chef specials, and feel-good comfort food made for every craving.</p>
+  <div class="hero-actions">
+    <a href="{% url 'menu' %}" class="btn btn-primary btn-lg">Browse the Menu</a>
+    {% if not user.is_authenticated %}
+    <a href="{% url 'signup' %}" class="btn btn-outline btn-lg">Create Account</a>
+    {% endif %}
+  </div>
+  <div class="hero-stats">
+    <div>
+      <div class="stat-num">30+</div>
+      <div class="stat-label">Dishes</div>
+    </div>
+    <div>
+      <div class="stat-num">~20</div>
+      <div class="stat-label">Min. delivery</div>
+    </div>
+    <div>
+      <div class="stat-num">4.9★</div>
+      <div class="stat-label">Avg rating</div>
+    </div>
+  </div>
+  <div class="hero-features">
+    <div class="hero-feature">
+      <strong>Chef-curated specials</strong>
+      <span>Discover popular plates, seasonal favorites, and signature combos.</span>
+    </div>
+    <div class="hero-feature">
+      <strong>Quick doorstep delivery</strong>
+      <span>Track every order with a clean, easy experience from menu to checkout.</span>
+    </div>
+    <div class="hero-feature">
+      <strong>Colorful dining vibes</strong>
+      <span>A more energetic design that makes browsing food feel more alive.</span>
+    </div>
+  </div>
+</section>
+
+<section class="experience-band">
+  <div class="experience-grid">
+    <div class="experience-card">
+      <h3>🌶️ Spice to your mood</h3>
+      <p>Choose from rich curries, sizzling starters, sweet endings, and cozy classics.</p>
+    </div>
+    <div class="experience-card">
+      <h3>🥗 Fresh every single day</h3>
+      <p>Ingredients are prepared with care for quality, flavor, and consistency.</p>
+    </div>
+    <div class="experience-card">
+      <h3>🚀 Designed for faster ordering</h3>
+      <p>Browse categories, add items quickly, and move to checkout without friction.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Category Pills -->
+<div class="cats-strip">
+  <a href="{% url 'menu' %}" class="cat-pill">🍽️ All Items</a>
+  {% for cat in categories %}
+    <a href="{% url 'menu' %}?category={{ cat.id }}" class="cat-pill">{{ cat.icon }} {{ cat.name }}</a>
+  {% endfor %}
+</div>
+
+<!-- Popular Items -->
+{% if popular_items %}
+<section class="section">
+  <div class="section-header">
+    <h2 class="section-title">Most <span>Popular</span></h2>
+    <a href="{% url 'menu' %}" class="btn btn-ghost btn-sm">View all →</a>
+  </div>
+  <div class="items-grid">
+    {% for item in popular_items %}
+    <div class="item-card">
+      <div class="item-img">
+        {% if item.display_image_url %}
+          <img src="{{ item.display_image_url }}" alt="{{ item.name }}" style="width:100%;height:100%;object-fit:cover;">
+        {% else %}
+          <div class="item-img-placeholder">{{ item.category.icon }}</div>
+        {% endif %}
+      </div>
+      <div class="item-body">
+        <div class="item-meta">
+          {% if item.is_vegetarian %}<span class="badge badge-green">🌱 Veg</span>{% endif %}
+          <span class="badge badge-gray">⏱ {{ item.prep_time }}m</span>
+        </div>
+        <div class="item-name">{{ item.name }}</div>
+        <div class="item-desc">{{ item.description }}</div>
+        <div class="item-footer">
+          <span class="item-price">₹{{ item.price }}</span>
+          {% if user.is_authenticated %}
+            <button class="btn btn-primary btn-sm" onclick="addToCart({{ item.id }}, this)">+ Add</button>
+          {% else %}
+            <a href="{% url 'login' %}" class="btn btn-outline btn-sm">Login to order</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<footer class="footer">
+  Made with <span>♥</span> by Ember &amp; Plate &mdash; &copy; 2024
+</footer>
+{% endblock %}

@@ -1,0 +1,3 @@
+C:\Users\rishi\Downloads\ATS project\foodorder>venv\Scripts\activate
+(venv) C:\Users\rishi\Downloads\ATS project\foodorder>cd foodorder
+(venv) C:\Users\rishi\Downloads\ATS project\foodorder\foodorder>python manage.py runserver

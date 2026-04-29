@@ -1,0 +1,131 @@
+{% extends 'restaurant/base.html' %}
+{% block title %}Checkout — Ember & Plate{% endblock %}
+
+{% block extra_css %}
+.checkout-layout {
+  display: grid;
+  grid-template-columns: 1fr 360px;
+  gap: 2rem;
+  align-items: start;
+}
+@media (max-width: 800px) { .checkout-layout { grid-template-columns: 1fr; } }
+
+.checkout-title { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 700; margin-bottom: 0.4rem; }
+.checkout-title span { font-style: italic; color: var(--accent); }
+
+.section-block {
+  background: var(--bg2);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  margin-bottom: 1.25rem;
+}
+.section-block h3 {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-bottom: 1.25rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+
+/* Order summary sidebar */
+.order-summary {
+  background: var(--bg2);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  position: sticky; top: 88px;
+}
+.os-title { font-family: 'Playfair Display', serif; font-size: 1.2rem; font-weight: 700; margin-bottom: 1.25rem; }
+.os-item { display: flex; justify-content: space-between; align-items: flex-start; padding: 0.6rem 0; border-bottom: 1px solid var(--border); }
+.os-item:last-of-type { border-bottom: none; }
+.os-item-name { font-size: 0.88rem; }
+.os-item-qty { font-size: 0.78rem; color: var(--text3); margin-top: 2px; }
+.os-item-sub { font-size: 0.9rem; font-weight: 600; color: var(--text); flex-shrink: 0; margin-left: 0.75rem; }
+.os-divider { height: 1px; background: var(--border); margin: 0.9rem 0; }
+.os-total-row { display: flex; justify-content: space-between; font-size: 0.88rem; color: var(--text2); margin-bottom: 0.5rem; }
+.os-total { display: flex; justify-content: space-between; font-weight: 700; font-size: 1.05rem; margin-top: 0.5rem; }
+.os-total .price { font-family: 'Playfair Display', serif; color: var(--accent); font-size: 1.3rem; }
+
+.checkout-banner {
+  margin-bottom: 1.5rem;
+  padding: 1rem 1.2rem;
+  border-radius: 18px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+  color: var(--text2);
+}
+{% endblock %}
+
+{% block content %}
+<div class="page">
+  <h1 class="checkout-title">Check<span>out</span></h1>
+  <p class="text-muted mb-2">Almost there — just fill in your delivery details.</p>
+  <div class="checkout-banner">🚚 Smooth checkout flow with vibrant order summary and pricing in Indian rupees.</div>
+
+  {% if error %}
+  <div class="alert alert-error">{{ error }}</div>
+  {% endif %}
+
+  <form method="POST" action="{% url 'checkout' %}">
+    {% csrf_token %}
+    <div class="checkout-layout">
+
+      <!-- Left: Delivery details -->
+      <div>
+        <div class="section-block">
+          <h3>📍 Delivery Details</h3>
+          <div class="form-group">
+            <label class="form-label" for="address">Full Delivery Address</label>
+            <textarea class="form-input" id="address" name="address" rows="3"
+              placeholder="Street address, apartment, city, postcode…" required>{{ request.POST.address }}</textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="phone">Phone Number</label>
+            <input class="form-input" type="tel" id="phone" name="phone"
+              placeholder="+91 98765 43210" value="{{ request.POST.phone }}" required>
+          </div>
+        </div>
+
+        <div class="section-block">
+          <h3>📝 Special Instructions <span style="font-family:'DM Sans';font-size:0.8rem;color:var(--text3);font-weight:400;">(optional)</span></h3>
+          <div class="form-group" style="margin-bottom:0">
+            <textarea class="form-input" name="instructions" rows="2"
+              placeholder="Allergies, extra sauce, leave at door…">{{ request.POST.instructions }}</textarea>
+          </div>
+        </div>
+
+        <div class="section-block" style="background: var(--bg3); border-color: rgba(232,131,58,0.2);">
+          <h3>💳 Payment</h3>
+          <div style="display:flex;align-items:center;gap:0.75rem;color:var(--text2);font-size:0.9rem;">
+            <span style="font-size:1.5rem;">💵</span>
+            Cash on Delivery — pay when your order arrives.
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg w-full">Place Order 🎉</button>
+      </div>
+
+      <!-- Right: Order summary -->
+      <div class="order-summary">
+        <div class="os-title">Your Order</div>
+        {% for entry in cart_items %}
+        <div class="os-item">
+          <div>
+            <div class="os-item-name">{{ entry.item.name }}</div>
+            <div class="os-item-qty">Qty: {{ entry.qty }}</div>
+          </div>
+          <div class="os-item-sub">₹{{ entry.subtotal }}</div>
+        </div>
+        {% endfor %}
+        <div class="os-divider"></div>
+        <div class="os-total-row"><span>Subtotal</span><span>₹{{ total }}</span></div>
+        <div class="os-total-row"><span>Delivery fee</span><span style="color:var(--green)">Free</span></div>
+        <div class="os-total"><span>Total</span><span class="price">₹{{ total }}</span></div>
+      </div>
+
+    </div>
+  </form>
+</div>
+{% endblock %}

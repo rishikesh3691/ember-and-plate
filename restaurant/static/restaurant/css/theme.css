@@ -1,0 +1,171 @@
+body {
+  background-attachment: fixed;
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  inset: auto auto 5% 4%;
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,122,24,0.20), transparent 70%);
+  filter: blur(30px);
+  pointer-events: none;
+  z-index: -1;
+  animation: pulseFloat 8s ease-in-out infinite;
+}
+
+.nav,
+.summary-card,
+.order-summary,
+.detail-section,
+.section-block,
+.confirm-card,
+.order-card,
+.menu-card,
+.item-card {
+  backdrop-filter: blur(14px);
+}
+
+.hero-title,
+.page-title,
+.checkout-title,
+.cart-title,
+.detail-title,
+.confirm-title,
+.menu-header h1,
+.section-title {
+  text-wrap: balance;
+}
+
+.hero-feature,
+.experience-card,
+.menu-banner,
+.menu-side-card,
+.cart-banner,
+.checkout-banner,
+.orders-banner,
+.showcase-card,
+.feature-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-feature::before,
+.experience-card::before,
+.menu-banner::before,
+.menu-side-card::before,
+.cart-banner::before,
+.checkout-banner::before,
+.orders-banner::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, transparent 0%, rgba(255,255,255,0.08) 35%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform 0.9s ease;
+}
+
+.hero-feature:hover::before,
+.experience-card:hover::before,
+.menu-banner:hover::before,
+.menu-side-card:hover::before,
+.cart-banner:hover::before,
+.checkout-banner:hover::before,
+.orders-banner:hover::before {
+  transform: translateX(120%);
+}
+
+.item-card,
+.menu-card,
+.order-card,
+.summary-card,
+.detail-section,
+.confirm-card {
+  box-shadow: 0 18px 45px rgba(8, 3, 20, 0.25);
+}
+
+.item-card:hover,
+.menu-card:hover,
+.order-card:hover,
+.summary-card:hover,
+.detail-section:hover {
+  box-shadow: 0 24px 60px rgba(8, 3, 20, 0.35);
+}
+
+.btn {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, transparent 0%, rgba(255,255,255,0.20) 40%, transparent 75%);
+  transform: translateX(-140%);
+  transition: transform 0.6s ease;
+}
+
+.btn:hover::after {
+  transform: translateX(140%);
+}
+
+.item-img img,
+.menu-card-img img,
+.cart-item-icon img {
+  transition: transform 0.5s ease, filter 0.35s ease;
+}
+
+.item-card:hover .item-img img,
+.menu-card:hover .menu-card-img img,
+.cart-item:hover .cart-item-icon img {
+  transform: scale(1.06);
+  filter: saturate(1.08);
+}
+
+.cat-pill,
+.filter-pill,
+.badge,
+.order-status-badge,
+.status-pill {
+  box-shadow: 0 10px 24px rgba(0,0,0,0.12);
+}
+
+.reveal-on-scroll {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.reveal-on-scroll.revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.page-accent-orb {
+  position: fixed;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0.22;
+  filter: blur(1px);
+  z-index: -1;
+  animation: driftOrb linear infinite;
+}
+
+@keyframes pulseFloat {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(24px, -18px, 0) scale(1.08); }
+}
+
+@keyframes driftOrb {
+  from { transform: translateY(0) scale(1); }
+  to { transform: translateY(-120px) scale(1.25); }
+}
+
+@media (max-width: 768px) {
+  body::after { width: 180px; height: 180px; }
+}

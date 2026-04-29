@@ -1,0 +1,262 @@
+{% extends 'restaurant/base.html' %}
+{% block title %}Menu — Ember & Plate{% endblock %}
+
+{% block extra_css %}
+.menu-header {
+  padding: 2.5rem 0 2rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 2rem;
+}
+.menu-hero-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  padding: 0.6rem 1rem;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.08);
+  color: var(--text2);
+}
+.menu-header h1 { font-family: 'Playfair Display', serif; font-size: 2.5rem; font-weight: 700; }
+.menu-header h1 span { font-style: italic; color: var(--accent); }
+
+/* Filter pills */
+.filter-bar {
+  display: flex; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 2.5rem;
+}
+.filter-pill {
+  padding: 0.5rem 1.2rem;
+  border-radius: 999px;
+  font-size: 0.83rem;
+  font-weight: 600;
+  border: 1.5px solid var(--border);
+  background: transparent;
+  color: var(--text2);
+  cursor: pointer;
+  transition: all 0.18s;
+  text-decoration: none;
+  display: inline-flex; align-items: center; gap: 5px;
+}
+.filter-pill:hover { border-color: var(--accent); color: var(--accent); }
+.filter-pill.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* Grid */
+.items-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 1.4rem;
+}
+.menu-card {
+  background: var(--bg2);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  display: flex; flex-direction: column;
+  transition: transform 0.22s, box-shadow 0.22s, border-color 0.22s;
+}
+.menu-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); border-color: rgba(232,131,58,0.4); }
+.menu-card-img {
+  width: 100%; height: 190px;
+  object-fit: cover;
+  background: var(--bg3);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 4rem;
+  flex-shrink: 0;
+  position: relative;
+}
+.popular-ribbon {
+  position: absolute; top: 12px; right: 12px;
+  background: var(--gold);
+  color: #1a1200;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.menu-card-body { padding: 1.1rem 1.3rem 1.3rem; flex: 1; display: flex; flex-direction: column; }
+.menu-card-meta { display: flex; align-items: center; gap: 0.4rem; margin-bottom: 0.55rem; flex-wrap: wrap; }
+.menu-card-name { font-size: 1.05rem; font-weight: 600; margin-bottom: 0.4rem; }
+.menu-card-desc {
+  font-size: 0.83rem; color: var(--text2); line-height: 1.55;
+  flex: 1; margin-bottom: 1.1rem;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.menu-card-footer { display: flex; align-items: center; justify-content: space-between; margin-top: auto; }
+.menu-price { font-family: 'Playfair Display', serif; font-size: 1.25rem; font-weight: 700; color: var(--accent); }
+
+/* Qty counter per card */
+.card-qty-row { display: flex; align-items: center; justify-content: space-between; margin-top: 0.75rem; }
+.qty-controls {
+  display: none;
+  align-items: center;
+  background: var(--bg3);
+  border: 1.5px solid var(--border);
+  border-radius: 999px;
+}
+.qty-controls.visible { display: flex; }
+.qty-btn {
+  width: 30px; height: 30px;
+  background: none; border: none;
+  font-size: 1.1rem; color: var(--text2);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: color 0.15s;
+}
+.qty-btn:hover { color: var(--accent); }
+.qty-num { min-width: 24px; text-align: center; font-size: 0.9rem; font-weight: 600; }
+
+.no-items { text-align: center; padding: 4rem 0; color: var(--text2); }
+.no-items .emoji { font-size: 3rem; margin-bottom: 0.75rem; }
+
+.menu-top-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 0.9fr;
+  gap: 1.25rem;
+  align-items: stretch;
+  margin-bottom: 1.5rem;
+}
+.menu-banner,
+.menu-side-card {
+  border-radius: 24px;
+  padding: 1.4rem;
+  border: 1px solid rgba(255,255,255,0.08);
+}
+.menu-banner {
+  background: linear-gradient(135deg, rgba(255,122,24,0.18), rgba(124,77,255,0.18));
+}
+.menu-side-card {
+  background: rgba(255,255,255,0.05);
+}
+.menu-banner h3,
+.menu-side-card h3 { margin-bottom: 0.4rem; }
+.menu-banner p,
+.menu-side-card p { color: var(--text2); font-size: 0.9rem; }
+
+@media (max-width: 820px) {
+  .menu-top-grid { grid-template-columns: 1fr; }
+}
+{% endblock %}
+
+{% block content %}
+<div class="page">
+  <div class="menu-header">
+    <h1>Our <span>Menu</span></h1>
+    <p class="text-muted mt-1">Everything made fresh, every day.</p>
+    <!-- <div class="menu-hero-note">✨ Dynamic menu experience with vibrant cards and rupee pricing</div> -->
+  </div>
+
+  <div class="menu-top-grid">
+    <div class="menu-banner">
+      <h3>🔥 Today’s kitchen picks</h3>
+      <p>Browse colorful dishes, explore categories faster, and add your favorites in a single tap.</p>
+    </div>
+    <!-- <div class="menu-side-card">
+      <h3>💸 Easy pricing</h3>
+      <p>All menu prices are now shown in Indian rupees for a more local shopping experience.</p>
+    </div> -->
+  </div>
+
+  <!-- Category filters -->
+  <div class="filter-bar">
+    <a href="{% url 'menu' %}" class="filter-pill {% if selected_cat == 'all' %}active{% endif %}">🍽️ All</a>
+    {% for cat in categories %}
+      <a href="{% url 'menu' %}?category={{ cat.id }}" class="filter-pill {% if selected_cat == cat.id|stringformat:'s' %}active{% endif %}">
+        {{ cat.icon }} {{ cat.name }}
+      </a>
+    {% endfor %}
+  </div>
+
+  {% if items %}
+  <div class="items-grid">
+    {% for item in items %}
+    <div class="menu-card">
+      <div class="menu-card-img">
+        {% if item.display_image_url %}
+          <img src="{{ item.display_image_url }}" alt="{{ item.name }}" style="width:100%;height:100%;object-fit:cover;">
+        {% else %}
+          {{ item.category.icon }}
+        {% endif %}
+        {% if item.is_popular %}<span class="popular-ribbon">⭐ Popular</span>{% endif %}
+      </div>
+      <div class="menu-card-body">
+        <div class="menu-card-meta">
+          {% if item.is_vegetarian %}<span class="badge badge-green">🌱 Veg</span>{% endif %}
+          <span class="badge badge-gray">⏱ {{ item.prep_time }}m</span>
+          <span class="badge badge-gray text-dim">{{ item.category.name }}</span>
+        </div>
+        <div class="menu-card-name">{{ item.name }}</div>
+        <div class="menu-card-desc">{{ item.description }}</div>
+        <div class="menu-card-footer">
+          <span class="menu-price">₹{{ item.price }}</span>
+        </div>
+        <div class="card-qty-row" id="card-row-{{ item.id }}">
+          {% if user.is_authenticated %}
+            <button class="btn btn-primary btn-sm w-full" id="add-btn-{{ item.id }}"
+              onclick="handleAdd({{ item.id }}, this)">+ Add to Cart</button>
+            <div class="qty-controls" id="qty-{{ item.id }}">
+              <button class="qty-btn" onclick="changeQty({{ item.id }}, -1)">−</button>
+              <span class="qty-num" id="qnum-{{ item.id }}">1</span>
+              <button class="qty-btn" onclick="changeQty({{ item.id }}, 1)">+</button>
+            </div>
+          {% else %}
+            <a href="{% url 'login' %}?next={% url 'menu' %}" class="btn btn-outline btn-sm w-full">Login to Order</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="no-items">
+    <div class="emoji">🍽️</div>
+    <p>No items in this category yet.</p>
+    <a href="{% url 'menu' %}" class="btn btn-ghost btn-sm mt-2">View all items</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Per-card quantity state
+  const qtys = {};
+
+  async function handleAdd(itemId, btn) {
+    // First add to cart
+    await addToCart(itemId, null);
+    qtys[itemId] = 1;
+    document.getElementById(`add-btn-${itemId}`).style.display = 'none';
+    const qc = document.getElementById(`qty-${itemId}`);
+    qc.classList.add('visible');
+    document.getElementById(`qnum-${itemId}`).textContent = 1;
+  }
+
+  async function changeQty(itemId, delta) {
+    const current = qtys[itemId] || 0;
+    const newQty = Math.max(0, current + delta);
+    qtys[itemId] = newQty;
+
+    // Send update to server
+    const fd = new FormData();
+    fd.append('qty', newQty);
+    const res = await fetch(`/cart/update/${itemId}/`, {
+      method: 'POST',
+      headers: { 'X-CSRFToken': CSRF },
+      body: fd
+    });
+    const data = await res.json();
+    const badge = document.getElementById('nav-cart-count');
+    if (badge) badge.textContent = data.cart_count;
+
+    if (newQty <= 0) {
+      // Hide stepper, show add button
+      document.getElementById(`qty-${itemId}`).classList.remove('visible');
+      document.getElementById(`add-btn-${itemId}`).style.display = '';
+    } else {
+      document.getElementById(`qnum-${itemId}`).textContent = newQty;
+    }
+  }
+</script>
+{% endblock %}

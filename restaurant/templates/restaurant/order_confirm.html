@@ -1,0 +1,133 @@
+{% extends 'restaurant/base.html' %}
+{% block title %}Order Confirmed — Ember & Plate{% endblock %}
+
+{% block extra_css %}
+.confirm-wrap {
+  min-height: calc(100vh - 68px);
+  display: flex; align-items: center; justify-content: center;
+  padding: 3rem 1rem;
+}
+.confirm-card {
+  width: 100%; max-width: 560px;
+  background: var(--bg2);
+  border: 1.5px solid rgba(90,173,122,0.3);
+  border-radius: 20px;
+  padding: 2.5rem 2rem;
+  box-shadow: 0 0 60px rgba(90,173,122,0.07), var(--shadow);
+  text-align: center;
+}
+.confetti { font-size: 3.5rem; margin-bottom: 1rem; animation: bounce 0.6s ease; }
+@keyframes bounce {
+  0% { transform: scale(0.5); opacity: 0; }
+  70% { transform: scale(1.1); }
+  100% { transform: scale(1); opacity: 1; }
+}
+.confirm-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 2rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+.confirm-title span { font-style: italic; color: var(--green); }
+.order-num {
+  display: inline-block;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 0.5rem 1.5rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  color: var(--text3);
+  margin: 1rem 0 1.5rem;
+}
+.order-num strong { color: var(--text); font-weight: 700; }
+.detail-box {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 1.1rem 1.25rem;
+  text-align: left;
+  margin: 1.25rem 0;
+}
+.detail-row {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  font-size: 0.88rem;
+  padding: 0.45rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.detail-row:last-child { border-bottom: none; }
+.detail-label { color: var(--text3); }
+.detail-val { color: var(--text); font-weight: 500; text-align: right; max-width: 280px; }
+.eta-bar {
+  display: flex; align-items: center; gap: 0.75rem;
+  background: rgba(232,131,58,0.1);
+  border: 1px solid rgba(232,131,58,0.2);
+  border-radius: var(--radius-sm);
+  padding: 0.85rem 1.1rem;
+  margin: 1.25rem 0;
+  font-size: 0.9rem;
+}
+.actions { display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; margin-top: 1.5rem; }
+
+.celebrate-note {
+  margin-top: 1rem;
+  color: var(--text2);
+  font-size: 0.92rem;
+}
+{% endblock %}
+
+{% block content %}
+<div class="confirm-wrap">
+  <div class="confirm-card">
+    <div class="confetti">🎉</div>
+    <h2 class="confirm-title">Order <span>Confirmed!</span></h2>
+    <p class="text-muted">Thank you, {{ order.user.username }}! Your food is on its way.</p>
+
+    <div class="order-num">Order <strong>#{{ order.id }}</strong></div>
+
+    <div class="eta-bar">
+      <span style="font-size:1.4rem">🔥</span>
+      <span><strong style="color:var(--accent)">Estimated delivery: 25–35 minutes</strong><br>
+      <span style="font-size:0.82rem;color:var(--text2)">Your order is being confirmed now.</span></span>
+    </div>
+    <div class="celebrate-note">✨ Thanks for ordering with our refreshed, more vibrant experience.</div>
+
+    <div class="detail-box">
+      <div class="detail-row">
+        <span class="detail-label">Status</span>
+        <span class="detail-val status-confirmed">✓ Confirmed</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Deliver to</span>
+        <span class="detail-val">{{ order.delivery_address }}</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Phone</span>
+        <span class="detail-val">{{ order.phone }}</span>
+      </div>
+      {% if order.special_instructions %}
+      <div class="detail-row">
+        <span class="detail-label">Instructions</span>
+        <span class="detail-val">{{ order.special_instructions }}</span>
+      </div>
+      {% endif %}
+      <div class="detail-row">
+        <span class="detail-label">Items</span>
+        <span class="detail-val">
+          {% for item in order.items.all %}
+            {{ item.quantity }}× {{ item.menu_item.name }}{% if not forloop.last %}, {% endif %}
+          {% endfor %}
+        </span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Total</span>
+        <span class="detail-val" style="font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--accent)">₹{{ order.total_price }}</span>
+      </div>
+    </div>
+
+    <div class="actions">
+      <a href="{% url 'order_history' %}" class="btn btn-ghost">📋 My Orders</a>
+      <a href="{% url 'menu' %}" class="btn btn-primary">Order Again →</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
